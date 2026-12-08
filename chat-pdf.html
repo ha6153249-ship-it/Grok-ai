@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat PDF</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#0f0f12;color:#fff;padding:16px}
+a{color:#a78bfa;text-decoration:none}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+h1{font-size:22px}
+.card{background:#1c1c22;border:1px solid #2e2e38;border-radius:16px;padding:16px;margin-bottom:14px}
+input[type=file]{width:100%;padding:12px;background:#2a2a35;border-radius:10px;color:#fff;margin-top:10px}
+#chat{height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.msg{padding:10px 12px;border-radius:12px;max-width:85%;font-size:14px;line-height:1.5}
+.user{background:#7c3aed;align-self:flex-end}
+.ai{background:#2a2a35;align-self:flex-start}
+.row{display:flex;gap:8px}
+.row input{flex:1;padding:12px;border-radius:12px;border:none;outline:none;background:#2a2a35;color:#fff}
+.row button{padding:12px 16px;border:none;border-radius:12px;background:#7c3aed;color:#fff;font-weight:bold}
+small{color:#aaa}
+</style>
+</head>
+<body>
+<div class="top"><a href="index.html">← Back</a><h1>Chat PDF 📄</h1></div>
+<div class="card">
+<b>1. PDF Upload Karo</b>
+<input type="file" id="pdfFile" accept=".pdf">
+<p id="status"><small>Abhi koi PDF nahi lagi</small></p>
+</div>
+<div class="card">
+<b>2. PDF se Chat Karo</b>
+<div id="chat"><div class="msg ai">Namaste! Pehle upar se PDF upload karo, phir mujhse uske baare me kuch bhi pucho.</div></div>
+<div class="row"><input id="q" placeholder="PDF ke baare me pucho..."><button onclick="ask()">Send</button></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+let pdfText="";
+document.getElementById('pdfFile').addEventListener('change', async(e)=>{
+  let file=e.target.files[0]; if(!file) return;
+  document.getElementById('status').innerHTML="<small>PDF padh raha hu...</small>";
+  let buf=await file.arrayBuffer();
+  let pdf=await pdfjsLib.getDocument({data:buf}).promise;
+  pdfText="";
+  for(let i=1;i<=pdf.numPages;i++){
+    let page=await pdf.getPage(i);
+    let content=await page.getTextContent();
+    pdfText+=content.items.map(x=>x.str).join(" ")+" ";
+  }
+  document.getElementById('status').innerHTML="<small>✅ Ho gaya! "+pdf.numPages+" pages mile. Ab neeche pucho.</small>";
+  addMsg("PDF mil gayi! Ab pucho isme kya hai.","ai");
+});
+function addMsg(t,c){let d=document.createElement('div');d.className='msg '+c;d.innerText=t;document.getElementById('chat').appendChild(d);document.getElementById('chat').scrollTop=99999;}
+function ask(){
+  let q=document.getElementById('q').value.trim(); if(!q) return;
+  addMsg(q,'user'); document.getElementById('q').value="";
+  if(!pdfText){addMsg("Pehle PDF upload karo bhai!","ai");return;}
+  let lower=pdfText.toLowerCase(); let ql=q.toLowerCase();
+  let words=ql.split(" ").filter(w=>w.length>3);
+  let found=words.find(w=>lower.includes(w));
+  if(found){
+    let idx=lower.indexOf(found);
+    let ans=pdfText.substring(Math.max(0,idx-100), idx+300);
+    addMsg("PDF me mila: ..."+ans+"...","ai");
+  } else {
+    addMsg("PDF me iska direct jawab nahi mila. PDF ka summary ye hai: "+pdfText.substring(0,350)+"...","ai");
+  }
+}
+</script>
+</body>
+</html
