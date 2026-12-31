@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grok Chat</title>
+<style>
+body{background:#000;color:#fff;font-family:Arial;padding:15px}
+input,button{padding:12px;border-radius:10px;border:none;width:100%;margin:5px 0}
+#chat{background:#111;padding:10px;border-radius:10px;height:400px;overflow:auto}
+.msg{margin:8px 0;padding:8px;border-radius:8px;background:#222}
+button{background:#7c3aed;color:#fff;font-weight:bold}
+</style>
+</head>
+<body>
+<h2>🤖 Grok Chat</h2>
+<input id="key" placeholder="Yahan apni Groq Key Paste Karo">
+<div id="chat"><div class="msg">Hello bhai! Main GROK hu. Kuch bhi pucho 🔥</div></div>
+<input id="q" placeholder="Kuch likho...">
+<button onclick="send()">Send</button>
+<script>
+async function send(){
+let k=document.getElementById('key').value;
+let q=document.getElementById('q').value;
+if(!q) return;
+let c=document.getElementById('chat');
+c.innerHTML+=`<div class="msg"><b>Tum:</b> ${q}</div>`;
+document.getElementById('q').value='';
+let r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k},body:JSON.stringify({model:'openai/gpt-oss-20b',messages:[{role:'user',content:q}]})});
+let d=await r.json();
+c.innerHTML+=`<div class="msg"><b>GROK:</b> ${d.choices[0].message.content}</div>`;
+c.scrollTop=c.scrollHeight;
+}
+</script>
+</body>
+</html>
